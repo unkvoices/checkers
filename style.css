@@ -1,0 +1,357 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface-2: #1e1e1e;
+  --border: #2a2a2a;
+
+  --sq-light: #2c2c2c;
+  --sq-dark: #111111;
+
+  --piece-light: #e8e0d0;
+  --piece-light-shine: #f5f0e8;
+  --piece-light-shadow: #b8b0a0;
+
+  --piece-dark: #1a1a2e;
+  --piece-dark-shine: #2a2a4e;
+  --piece-dark-shadow: #0a0a18;
+
+  --accent: #c8a96e;
+  --accent-dim: rgba(200, 169, 110, 0.25);
+  --accent-glow: rgba(200, 169, 110, 0.5);
+
+  --valid-move: rgba(100, 200, 130, 0.35);
+  --valid-move-border: rgba(100, 200, 130, 0.8);
+  --selected: rgba(200, 169, 110, 0.4);
+  --selected-border: #c8a96e;
+
+  --text-primary: #e8e4dc;
+  --text-dim: #5a5a5a;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'DM Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(200, 169, 110, 0.04) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(50, 50, 100, 0.06) 0%, transparent 60%);
+  min-height: 100vh;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 24px);
+  padding: 16px;
+}
+
+.header {
+  text-align: center;
+}
+
+.title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  text-shadow: 0 0 40px var(--accent-glow);
+  line-height: 1;
+}
+
+/* ── Game Layout ── */
+.game-container {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+
+/* ── Player Panels ── */
+.player-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: clamp(50px, 8vw, 80px);
+}
+
+.player-label {
+  font-size: clamp(0.45rem, 1vw, 0.65rem);
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+.piece-count {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: var(--text-primary);
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.turn-indicator {
+  font-size: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.3s, color 0.3s;
+  color: var(--accent);
+}
+
+.turn-indicator.active {
+  opacity: 1;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.player-panel--light .piece-count { color: var(--piece-light); }
+.player-panel--dark .piece-count { color: #8888aa; }
+
+/* ── Board Wrapper ── */
+.board-wrapper {
+  position: relative;
+}
+
+.board-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: linear-gradient(135deg, var(--accent), transparent 50%, var(--accent));
+  opacity: 0.3;
+  border-radius: 4px;
+  z-index: 0;
+}
+
+.board {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: min(75vw, 75vh, 520px);
+  height: min(75vw, 75vh, 520px);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 0 0 1px rgba(200, 169, 110, 0.1),
+    0 20px 80px rgba(0, 0, 0, 0.8),
+    0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Squares ── */
+.square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: background-color 0.15s;
+}
+
+.square.light { background-color: var(--sq-light); }
+.square.dark  { background-color: var(--sq-dark); }
+
+.square.valid-move {
+  background-color: var(--valid-move);
+  cursor: pointer;
+}
+
+.square.valid-move::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--valid-move-border);
+  pointer-events: none;
+}
+
+.square.valid-move:hover {
+  background-color: rgba(100, 200, 130, 0.5);
+}
+
+/* ── Pieces ── */
+.piece {
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  will-change: transform;
+}
+
+.piece.light-piece {
+  background: radial-gradient(circle at 35% 35%, var(--piece-light-shine), var(--piece-light) 50%, var(--piece-light-shadow));
+  box-shadow:
+    0 3px 8px rgba(0,0,0,0.5),
+    0 1px 2px rgba(0,0,0,0.3),
+    inset 0 1px 2px rgba(255,255,255,0.4),
+    inset 0 -1px 2px rgba(0,0,0,0.15);
+}
+
+.piece.dark-piece {
+  background: radial-gradient(circle at 35% 35%, var(--piece-dark-shine), var(--piece-dark) 50%, var(--piece-dark-shadow));
+  box-shadow:
+    0 3px 8px rgba(0,0,0,0.7),
+    0 1px 2px rgba(0,0,0,0.5),
+    inset 0 1px 2px rgba(100,100,180,0.3),
+    inset 0 -1px 2px rgba(0,0,0,0.4);
+}
+
+/* Hover on active player's pieces */
+.piece.hoverable:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.6),
+    0 3px 8px rgba(0,0,0,0.4),
+    inset 0 1px 2px rgba(255,255,255,0.3);
+}
+
+.piece.selected {
+  transform: translateY(-3px) scale(1.1);
+  outline: 3px solid var(--selected-border);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 20px var(--accent-glow),
+    0 8px 24px rgba(0,0,0,0.6),
+    inset 0 1px 3px rgba(255,255,255,0.2);
+}
+
+/* ── King Crown ── */
+.piece.king::after {
+  content: '♛';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(0.75rem, 1.8vw, 1.1rem);
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+}
+
+.piece.light-piece.king::after {
+  color: #5a4a2a;
+}
+
+.piece.dark-piece.king::after {
+  color: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+/* ── Status Bar ── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.status-message {
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  min-width: 160px;
+  text-align: center;
+  transition: opacity 0.3s;
+}
+
+.status-message.game-over {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  letter-spacing: 0.2em;
+  animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px var(--accent-glow); }
+  to   { text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent-glow); }
+}
+
+.reset-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  border-radius: 2px;
+}
+
+.reset-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-dim);
+}
+
+.reset-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Piece capture animation ── */
+@keyframes capture-pop {
+  0%   { transform: scale(1); opacity: 1; }
+  50%  { transform: scale(1.3); opacity: 0.5; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+.piece.capturing {
+  animation: capture-pop 0.25s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ── Piece appear animation ── */
+@keyframes piece-appear {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.piece.appear {
+  animation: piece-appear 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ── King promotion ── */
+@keyframes promotion-flash {
+  0%   { box-shadow: 0 0 0 0 var(--accent); }
+  50%  { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 3px 8px rgba(0,0,0,0.5); }
+}
+
+.piece.promoted {
+  animation: promotion-flash 0.5s ease-out forwards;
+}
+
+/* ── Mobile ── */
+@media (max-width: 480px) {
+  .game-container {
+    gap: 8px;
+  }
+  .player-label {
+    display: none;
+  }
+  .player-panel {
+    width: 36px;
+  }
+}
